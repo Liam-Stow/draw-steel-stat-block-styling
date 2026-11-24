@@ -33,6 +33,49 @@
   }
 }
 
+/* One ability outside the sheet (the API's renderAbility): the wrapper is `.ds-statblock`, so
+   every ability rule below applies, and it carries the sheet's colours and fonts itself. */
+.ds-ability-standalone {
+  --ds-bg: #f6efe1;
+  --ds-bg-alt: #efe4ce;
+  --ds-ink: #1c1410;
+  --ds-ink-muted: #5a4a3a;
+  --ds-accent: #7a1414;
+  --ds-accent-soft: #c9a86a;
+  --ds-rule: #8b6b3a;
+  --ds-tier-1: #b3b3b3;
+  --ds-tier-2: #c9a86a;
+  --ds-tier-3: #7a1414;
+  --ds-serif: "Bookmania", "Book Antiqua", "Palatino Linotype", Palatino, Georgia, serif;
+  --ds-sans: "Signika", system-ui, sans-serif;
+  font-family: var(--ds-serif);
+  color: var(--ds-ink);
+  background: var(--ds-bg);
+  line-height: 1.25;
+  text-align: left;
+}
+@media (prefers-color-scheme: dark) {
+  .ds-ability-standalone {
+    --ds-bg: #1f1a15;
+    --ds-bg-alt: #2a221b;
+    --ds-ink: #f4ecdb;
+    --ds-ink-muted: #c6b89a;
+    --ds-accent: #d44a4a;
+    --ds-accent-soft: #c9a86a;
+    --ds-rule: #c9a86a;
+  }
+}
+.ds-statblock.ds-ability-standalone .ds-ability { margin: 0; }
+/* In the sheet, the tier grid comes from the system's `.draw-steel dl` rule. */
+.ds-statblock.ds-ability-standalone dl.ds-power-roll-display {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+}
+.ds-statblock.ds-ability-standalone dl.ds-power-roll-display dt { margin: 0; }
+.ds-statblock.ds-ability-standalone .ds-ability-name { cursor: default; }
+.ds-statblock.ds-ability-standalone .ds-ability-name:hover { color: var(--ds-ink); }
+
 /* Override the system actor sheet's 605px floor so stat blocks can shrink. */
 .draw-steel.statblock-sheet:not(.minimizing, .maximizing, .minimized) {
   min-width: 320px;

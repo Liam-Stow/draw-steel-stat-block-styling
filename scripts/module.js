@@ -1,6 +1,5 @@
 import { createStatBlockSheet } from "./sheets/statblock-sheet.js";
-
-const MODULE_ID = "draw-steel-stat-block-styling";
+import { MODULE_ID, prepareAbility, renderAbility } from "./ability.js";
 
 const PARTIALS = [
   "header",
@@ -13,6 +12,9 @@ const PARTIALS = [
 ];
 
 Hooks.once("init", async () => {
+  // Public API: render one ability the way the stat block does, for other modules.
+  //   await game.modules.get("draw-steel-stat-block-styling").api.renderAbility(item)
+  game.modules.get(MODULE_ID).api = Object.freeze({ renderAbility, prepareAbility });
   const loader = foundry.applications.handlebars.loadTemplates;
   await loader(PARTIALS.map(p => `modules/${MODULE_ID}/templates/partials/${p}.hbs`));
 });

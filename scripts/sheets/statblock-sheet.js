@@ -1,3 +1,7 @@
+import {
+  prepareAbility, prepareSpecialEffects, prepareRollBonus, normalizeAbilityType, formatSigned,
+} from "../ability.js";
+
 export const ABILITY_TYPES = [
   { key: "main",          groupLabel: "Main Actions",           shortLabel: "Main"          },
   { key: "maneuver",      groupLabel: "Maneuvers",              shortLabel: "Maneuver"       },
@@ -120,97 +124,21 @@ export function createStatBlockSheet(ParentSheet) {
       return ctx;
     }
 
-    async _prepareAbility(item) {
-      const sys = item.system;
-      const baseType = this._normalizeAbilityType(sys.type);
-      const normalizedType = (sys.resource > 0 && baseType === "none") ? "malice" : baseType;
-
-      const rollText = typeof sys.powerRollText === "function"
-        ? tier => sys.powerRollText(tier)
-        : () => Promise.resolve("");
-      const [tier1Text, tier2Text, tier3Text] = await Promise.all([1, 2, 3].map(rollText));
-
-      return {
-        id: item.id,
-        name: item.name,
-        img: item.img,
-        type: normalizedType,
-        resource: sys.resource ?? null,
-        isSignature: sys.category === "signature",
-        keywords: item.system.formattedLabels?.keywords ?? "",
-        distance: item.system.formattedLabels?.distance ?? "",
-        target: item.system.formattedLabels?.target ?? "",
-        trigger: sys.trigger,
-        rollEnabled: !!sys.power?.roll?.enabled,
-        hasTiers: !!(tier1Text || tier2Text || tier3Text),
-        ...this._prepareRollBonus(item),
-        ...(await this._prepareSpecialEffects(item)),
-        tier1Text,
-        tier2Text,
-        tier3Text,
-      };
+    // The ability's display data lives in ../ability.js, shared with the module's API.
+    _prepareAbility(item) {
+      return prepareAbility(item);
     }
 
-    /**
-     * Build the display data for an ability's special effects (Effect, Spend, Persistent, ...).
-     * Draw Steel 1.1 replaced `system.effect.before` / `.after` and `system.spend` with a
-     * `system.effects` collection of SpecialEffect pseudo-documents, each carrying its own
-     * label and a `before` flag saying which side of the power roll it renders on.
-     * Descriptions are enriched so inline roll links and @UUID refs stay functional.
-     */
-    async _prepareSpecialEffects(item) {
-      const sys = item.system;
-      const opts = { relativeTo: item };
-      const beforeEffects = [];
-      const afterEffects = [];
-      const enrich = text => (text ? TextEditor.enrichHTML(text, opts) : Promise.resolve(""));
-
-      const specialEffects = sys.effects?.sortedContents;
-      if (specialEffects) {
-        for (const effect of specialEffects) {
-          const entry = { label: effect.label, text: await enrich(effect.description) };
-          if (entry.label || entry.text) (effect.before ? beforeEffects : afterEffects).push(entry);
-        }
-        return { beforeEffects, afterEffects };
-      }
-
-      // Pre-1.1 systems, where effects were flat fields on the ability.
-      if (sys.effect?.before) beforeEffects.push({ label: "", text: await enrich(sys.effect.before) });
-      if (sys.effect?.after) afterEffects.push({ label: "", text: await enrich(sys.effect.after) });
-      if (sys.spend?.text) {
-        afterEffects.push({
-          label: `Spend ${sys.spend.value ?? ""}`.trim(),
-          text: await enrich(sys.spend.text),
-        });
-      }
-      return { beforeEffects, afterEffects };
+    _prepareSpecialEffects(item) {
+      return prepareSpecialEffects(item);
     }
 
-    /**
-     * Resolve the power roll bonus shown next to an ability name.
-     * The bonus comes from `power.roll.formula`, not `power.characteristic.value` — the
-     * latter is a sentinel (-5) whenever the ability's roll isn't characteristic-based.
-     */
     _prepareRollBonus(item) {
-      const power = item.system.power;
-      const formula = power?.roll?.formula ?? "";
-      const usesCharacteristic = formula.includes("@chr");
-
-      let bonus;
-      try {
-        bonus = Roll.safeEval(Roll.replaceFormulaData(formula, item.getRollData(), { missing: "0" }));
-      } catch {
-        bonus = 0;
-      }
-
-      return {
-        characteristicValue: this._formatSigned(bonus),
-        characteristicKey: usesCharacteristic ? power?.characteristic?.key : null,
-      };
+      return prepareRollBonus(item);
     }
 
     _normalizeAbilityType(type) {
-      return type === "action" ? "main" : (type ?? "main");
+      return normalizeAbilityType(type);
     }
 
     _formatResistances(map) {
@@ -222,8 +150,7 @@ export function createStatBlockSheet(ParentSheet) {
     }
 
     _formatSigned(v) {
-      const n = Number(v) || 0;
-      return n >= 0 ? `+${n}` : `${n}`;
+      return formatSigned(v);
     }
 
     _getItemFromTarget(target) {

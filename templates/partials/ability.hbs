@@ -2,19 +2,25 @@
   <header class="ds-ability-head">
     <img class="ds-ability-icon" src="{{img}}" alt="" />
     <div class="ds-ability-title">
+      {{#if standalone}}
+      <span class="ds-ability-name">{{name}}{{#if rollEnabled}} <span class="ds-ability-formula">2d10 {{characteristicValue}}{{#if characteristicKey}} ({{characteristicKey}}){{/if}}</span>{{/if}}</span>
+      {{else}}
       <button type="button" class="ds-ability-name"
               data-action="useAbility"
               data-item-id="{{id}}"
               data-tooltip="Use {{name}}">{{name}}{{#if rollEnabled}} <span class="ds-ability-formula">2d10 {{characteristicValue}}{{#if characteristicKey}} ({{characteristicKey}}){{/if}}</span>{{/if}}</button>
+      {{/if}}
       {{#if isSignature}}<span class="ds-signature-badge" data-tooltip="Signature Ability">★</span>{{/if}}
       {{#if resource}}<span class="ds-malice-cost" data-tooltip="Malice Cost">{{resource}} Malice</span>{{/if}}
     </div>
+    {{#unless standalone}}
     <button type="button" class="ds-icon-btn"
             data-action="edit"
             data-item-id="{{id}}"
             data-tooltip="Edit">
       <i class="fa-solid fa-pen-to-square"></i>
     </button>
+    {{/unless}}
   </header>
 
   {{#if keywords}}

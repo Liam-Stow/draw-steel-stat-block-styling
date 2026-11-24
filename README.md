@@ -20,6 +20,21 @@ system that renders NPC actor sheets in a style similar to the official books.
 The sheet will re-render in the new style. Switch back to the system default sheet
 the same way.
 
+## API
+
+Other modules can render one ability exactly as the stat block does:
+
+```js
+const api = game.modules.get("draw-steel-stat-block-styling").api;
+const html = await api.renderAbility(item);   // an ability Item; returns an HTML string
+const data = await api.prepareAbility(item);  // the display data the ability partial renders
+```
+
+The HTML is wrapped in `<div class="ds-statblock ds-ability-standalone">`, which carries the
+stat block's colours, fonts and tier layout outside the sheet (light, or dark when the OS
+prefers dark). It has no sheet buttons (use, edit). The API is set in the `init` hook.
+Draw Steel Monster Tactics uses it for the ability pop-out in its panel.
+
 ## License
 
 MIT
