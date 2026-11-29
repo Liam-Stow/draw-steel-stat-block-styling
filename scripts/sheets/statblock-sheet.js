@@ -66,24 +66,52 @@ export function createStatBlockSheet(ParentSheet) {
 
       ctx.abilities = allAbilities;
 
-      // Convert features to plain objects with enriched ProseMirror descriptions.
-      ctx.features = await Promise.all(featureItems.map(async item => ({
-        id: item.id,
-        name: item.name,
-        enrichedDescription: item.system.description?.value
-          ? await TextEditor.enrichHTML(item.system.description.value, { relativeTo: item })
-          : "",
-      })));
-
-      ctx.effects = await Promise.all(Array.from(this.actor.effects).map(async effect => ({
+      // Effects can live on the actor or be transferred from its items (e.g. a feature's
+      // passive effect, or an effect granted by an ability). Foundry only puts the former in
+      // `actor.effects`, so walk `allApplicableEffects()` to catch both.
+      const effectContext = async effect => ({
         id: effect.id,
+        uuid: effect.uuid,
         name: effect.name,
         disabled: effect.disabled,
         active: effect.active,
+        sourceName: effect.parent === this.actor ? null : effect.parent?.name,
+        canDelete: effect.parent === this.actor,
         enrichedDescription: effect.description
           ? await TextEditor.enrichHTML(effect.description, { relativeTo: effect })
           : "",
-      })));
+      });
+
+      // Effects transferred from a feature are toggled on the feature's own row, so they
+      // aren't listed twice; everything else goes in the effects list.
+      const featureIds = new Set(featureItems.map(i => i.id));
+      const featureEffects = new Map();
+      const otherEffects = [];
+      for (const effect of this.actor.allApplicableEffects()) {
+        const parent = effect.parent;
+        if (parent !== this.actor && featureIds.has(parent?.id)) {
+          if (!featureEffects.has(parent.id)) featureEffects.set(parent.id, []);
+          featureEffects.get(parent.id).push(effect);
+        } else {
+          otherEffects.push(effect);
+        }
+      }
+
+      // Convert features to plain objects with enriched ProseMirror descriptions.
+      ctx.features = await Promise.all(featureItems.map(async item => {
+        const effects = await Promise.all((featureEffects.get(item.id) ?? []).map(effectContext));
+        return {
+          id: item.id,
+          name: item.name,
+          effects,
+          allDisabled: effects.length > 0 && effects.every(e => !e.active),
+          enrichedDescription: item.system.description?.value
+            ? await TextEditor.enrichHTML(item.system.description.value, { relativeTo: item })
+            : "",
+        };
+      }));
+
+      ctx.effects = await Promise.all(otherEffects.map(effectContext));
 
       // Group abilities by type in a single pass via a bucket Map.
       const buckets = new Map();
@@ -171,8 +199,13 @@ export function createStatBlockSheet(ParentSheet) {
     }
 
     _getEffectFromTarget(target) {
-      const id = target.dataset.effectId ?? target.closest("[data-effect-id]")?.dataset.effectId;
-      return this.actor.effects.get(id) ?? null;
+      const uuid = target.dataset.effectUuid ?? target.closest("[data-effect-uuid]")?.dataset.effectUuid;
+      if (!uuid) return null;
+      // Only resolve effects that actually apply to this actor (its own or transferred from its items).
+      for (const effect of this.actor.allApplicableEffects()) {
+        if (effect.uuid === uuid) return effect;
+      }
+      return null;
     }
 
     async _onViewEffect(event, target) {

@@ -5,8 +5,16 @@
       Traits
     </summary>
   {{#each features}}
-    <div class="ds-trait" data-item-id="{{this.id}}">
+    <div class="ds-trait {{#if this.allDisabled}}ds-trait-disabled{{/if}}" data-item-id="{{this.id}}">
       <div class="ds-trait-head">
+        {{#each this.effects}}
+          <input type="checkbox"
+                 class="ds-trait-toggle"
+                 data-action="toggleEffect"
+                 data-effect-uuid="{{this.uuid}}"
+                 {{#unless this.disabled}}checked{{/unless}}
+                 data-tooltip="Enable/disable {{this.name}}" />
+        {{/each}}
         <span class="ds-trait-name"
               data-action="edit"
               data-item-id="{{this.id}}"
@@ -19,27 +27,30 @@
   {{/each}}
   {{#each effects}}
     <div class="ds-trait ds-trait-effect {{#unless this.active}}ds-trait-disabled{{/unless}}"
-         data-effect-id="{{this.id}}">
+         data-effect-uuid="{{this.uuid}}">
       <div class="ds-trait-head">
         <input type="checkbox"
                class="ds-trait-toggle"
                data-action="toggleEffect"
-               data-effect-id="{{this.id}}"
+               data-effect-uuid="{{this.uuid}}"
                {{#unless this.disabled}}checked{{/unless}}
                data-tooltip="Enable/disable effect" />
         <span class="ds-trait-name"
               data-action="viewEffect"
-              data-effect-id="{{this.id}}"
+              data-effect-uuid="{{this.uuid}}"
               data-tooltip="Open {{this.name}}">{{this.name}}</span>
-        <span class="ds-trait-source" data-tooltip="Active Effect">
+        <span class="ds-trait-source"
+              data-tooltip="{{#if this.sourceName}}Active Effect from {{this.sourceName}}{{else}}Active Effect{{/if}}">
           <i class="fa-solid fa-sparkles"></i>
         </span>
-        <button class="ds-trait-delete"
-                data-action="deleteEffect"
-                data-effect-id="{{this.id}}"
-                data-tooltip="Delete {{this.name}}">
-          <i class="fa-solid fa-trash"></i>
-        </button>
+        {{#if this.canDelete}}
+          <button class="ds-trait-delete"
+                  data-action="deleteEffect"
+                  data-effect-uuid="{{this.uuid}}"
+                  data-tooltip="Delete {{this.name}}">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        {{/if}}
       </div>
       {{#if enrichedDescription}}
         <div class="ds-trait-body">{{{enrichedDescription}}}</div>
