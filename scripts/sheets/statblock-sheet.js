@@ -78,7 +78,7 @@ export function createStatBlockSheet(ParentSheet) {
         sourceName: effect.parent === this.actor ? null : effect.parent?.name,
         canDelete: effect.parent === this.actor,
         enrichedDescription: effect.description
-          ? await TextEditor.enrichHTML(effect.description, { relativeTo: effect })
+          ? await TextEditor.enrichHTML(effect.description, { relativeTo: effect, secrets: effect.isOwner })
           : "",
       });
 
@@ -106,7 +106,7 @@ export function createStatBlockSheet(ParentSheet) {
           effects,
           allDisabled: effects.length > 0 && effects.every(e => !e.active),
           enrichedDescription: item.system.description?.value
-            ? await TextEditor.enrichHTML(item.system.description.value, { relativeTo: item })
+            ? await TextEditor.enrichHTML(item.system.description.value, { relativeTo: item, secrets: item.isOwner })
             : "",
         };
       }));

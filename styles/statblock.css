@@ -502,6 +502,17 @@
    first paragraph of the ProseMirror-authored description. */
 .ds-statblock .ds-ability-effect > .ds-effect-label + p { display: inline; }
 
+/* Secret blocks (only enriched for owners/GMs). The stat block is read-only, so drop
+   Foundry's Reveal button and mark the text as GM-only with a quiet dashed rule. */
+.ds-statblock section.secret {
+  margin: 0.15rem 0;
+  padding: 0 0 0 0.4rem;
+  border-left: 2px dashed var(--ds-accent-soft);
+  background: none;
+  font-style: italic;
+}
+.ds-statblock section.secret > .reveal { display: none; }
+
 .ds-statblock .ds-ability-formula {
   font-weight: 500;
   font-size: 0.78rem;

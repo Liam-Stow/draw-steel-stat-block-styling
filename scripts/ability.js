@@ -46,7 +46,8 @@ export async function prepareAbility(item) {
  */
 export async function prepareSpecialEffects(item) {
   const sys = item.system;
-  const opts = { relativeTo: item };
+  // Secret blocks are stripped unless asked for; show them to owners (GMs included) only.
+  const opts = { relativeTo: item, secrets: item.isOwner };
   const beforeEffects = [];
   const afterEffects = [];
   const enrich = text => (text ? TextEditor.enrichHTML(text, opts) : Promise.resolve(""));
