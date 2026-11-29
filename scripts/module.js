@@ -11,7 +11,24 @@ const PARTIALS = [
   "abilities",
 ];
 
+// The system's compendium minions carry `flags.core.sheetClass` pointing at its minion sheet,
+// which beats the world's default sheet for the `npc` type. We treat that flag as "the default"
+// so minions get the stat block too, without rewriting any actor data.
+const SYSTEM_MINION_SHEET = "draw-steel.DrawSteelMinionSheet";
+const MINION_SETTING = "useForMinions";
+
 Hooks.once("init", async () => {
+  game.settings.register(MODULE_ID, MINION_SETTING, {
+    name: "Use the stat block for minions",
+    hint: "Open minions with this module's stat block instead of the Draw Steel minion sheet. "
+      + "Applies to minions whose sheet is set to the system's minion sheet (the compendium default).",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
+    requiresReload: true,
+  });
+
   // Public API: render one ability the way the stat block does, for other modules.
   //   await game.modules.get("draw-steel-stat-block-styling").api.renderAbility(item)
   game.modules.get(MODULE_ID).api = Object.freeze({ renderAbility, prepareAbility });
@@ -35,7 +52,18 @@ Hooks.once("ready", () => {
     label: "Draw Steel Stat Block",
     makeDefault: false,
   });
+
+  if (game.settings.get(MODULE_ID, MINION_SETTING)) redirectMinionSheet(SheetClass);
 });
+
+function redirectMinionSheet(SheetClass) {
+  const proto = CONFIG.Actor.documentClass.prototype;
+  const original = proto._getSheetClass;
+  proto._getSheetClass = function () {
+    if (this.type === "npc" && this.getFlag("core", "sheetClass") === SYSTEM_MINION_SHEET) return SheetClass;
+    return original.call(this);
+  };
+}
 
 function resolveParentSheet() {
   const viaApi = game.system?.api?.applications?.sheets?.DrawSteelNPCSheet;

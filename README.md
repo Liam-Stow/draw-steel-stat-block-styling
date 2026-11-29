@@ -20,6 +20,14 @@ system that renders NPC actor sheets in a style similar to the official books.
 The sheet will re-render in the new style. Switch back to the system default sheet
 the same way.
 
+### Minions
+
+Draw Steel 1.2 gives minions their own sheet, set per actor in the compendiums, so it
+would win over a world default. While the module setting **Use the stat block for minions**
+is on (the default), minions set to the system's minion sheet open in the stat block instead.
+Turn it off in *Configure Settings* to get the system minion sheet back. Actor data is
+not changed either way.
+
 ## API
 
 Other modules can render one ability exactly as the stat block does:
